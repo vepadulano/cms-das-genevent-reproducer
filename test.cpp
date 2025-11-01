@@ -14,7 +14,7 @@ void write_data(const char *name, const char *treename, int first, int last)
     int value{};
     tree->Branch("value", &value);
 
-    std::vector<DAS::Weight> startingWeights{{0, 0}, {1.1, 1}, {2.2, 2}, {3.3, 3}, {4.4, 4}};
+    std::vector<DAS::Weight> startingWeights{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}};
     for (auto &weight : startingWeights)
     {
         weight.v += first;
@@ -24,8 +24,8 @@ void write_data(const char *name, const char *treename, int first, int last)
     {
         for (auto &weight : startingWeights)
         {
-            weight.v += 1.1;
-            weight.i += 1;
+            weight.v++;
+            weight.i++;
         }
 
         evt.weights = startingWeights;
@@ -102,6 +102,11 @@ void test()
     chain1->Add((std::string{fileName_1} + "?#" + treeName_1).c_str());
     chain1->LoadTree(0);
     chain1->GetTree()->AddFriend(chain0.get());
+
+    chain1->Scan(
+        "steponechain.genEvents.Weight():stepzerochain.genEvents.Weight()",
+        "",
+        "colsize=35 precision=4");
 
     // step two
     write_data(fileName_2, treeName_2, 20, 30);

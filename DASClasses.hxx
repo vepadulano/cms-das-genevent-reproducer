@@ -27,14 +27,9 @@ namespace DAS
 
     struct Weight
     {
-        double v = 1; //!< value
-        int i = 0;    //!< correlation index
-        operator double() const { return v; }
-        Weight &operator=(const double v)
-        {
-            this->v = v;
-            return *this;
-        }
+        int v = 1; //!< value
+        int i = 0; //!< correlation index
+        operator int() const { return v; }
 
         Weight() = default;
 
@@ -58,7 +53,7 @@ namespace DAS
 
         Weights weights; //!< e.g. cross section normalisation
 
-        inline double Weight(const Uncertainties::Variation &v = Uncertainties::nominal) const //!< weight
+        inline int Weight(const Uncertainties::Variation &v = Uncertainties::nominal) const //!< weight
         {
             if (v.group == weight_group())
             {
@@ -75,14 +70,6 @@ namespace DAS
     struct GenEvent : public AbstractEvent
     {
         constexpr static auto WeightVar{"GenEvtWgts"}; //< Name of gen weights in variations
-
-        float hard_scale; //!< hard scale, corresponding to `pthat` in Pythia 8
-
-        void clear()
-        {
-            hard_scale = -999; // DUMMY
-            weights.clear();
-        }
 
         // Default constructor for ROOT I/O
         GenEvent() = default;

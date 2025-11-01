@@ -9,7 +9,7 @@ void write_data(const char *name, const char *treename, int first, int last)
     auto tree = std::make_unique<TTree>(treename, treename);
 
     DAS::GenEvent evt{};
-    tree->Branch("genEvents", &evt);
+    tree->Branch("genEvent", &evt);
 
     int value{};
     tree->Branch("value", &value);
@@ -61,28 +61,28 @@ void test_ttree()
     std::unique_ptr<TTree> tree{file->Get<TTree>(treeName)};
 
     tree->Print();
-    tree->Scan("genEvents.Weight()");
+    tree->Scan("genEvent.Weight()");
 }
 
 void test_tchain_same_name()
 {
     TChain c{treeName};
     c.Add(fileName);
-    c.Scan("genEvents.Weight()");
+    c.Scan("genEvent.Weight()");
 }
 
 void test_tchain_different_name_scan_direct()
 {
     TChain c{chainName};
     c.Add((std::string{fileName} + "?#" + treeName).c_str());
-    c.Scan("genEvents.Weight()");
+    c.Scan("genEvent.Weight()");
 }
 
 void test_tchain_different_name_scan_with_chain_name()
 {
     TChain c{chainName};
     c.Add((std::string{fileName} + "?#" + treeName).c_str());
-    c.Scan((std::string{chainName} + ".genEvents.Weight()").c_str());
+    c.Scan((std::string{chainName} + ".genEvent.Weight()").c_str());
 }
 
 void test()
@@ -94,7 +94,7 @@ void test()
     chain0->Add((std::string{fileName_0_0} + "?#" + treeName_0).c_str());
     chain0->Add((std::string{fileName_0_1} + "?#" + treeName_0).c_str());
 
-    // chain0->Scan("stepzerochain.genEvents.Weight()");
+    // chain0->Scan("stepzerochain.genEvent.Weight()");
 
     // step one
     write_data(fileName_1, treeName_1, 10, 20);
@@ -102,11 +102,6 @@ void test()
     chain1->Add((std::string{fileName_1} + "?#" + treeName_1).c_str());
     chain1->LoadTree(0);
     chain1->GetTree()->AddFriend(chain0.get());
-
-    chain1->Scan(
-        "steponechain.genEvents.Weight():stepzerochain.genEvents.Weight()",
-        "",
-        "colsize=35 precision=4");
 
     // step two
     write_data(fileName_2, treeName_2, 20, 30);
@@ -116,7 +111,7 @@ void test()
     chain2->GetTree()->AddFriend(chain1.get());
 
     chain2->Scan(
-        "steptwochain.genEvents.Weight():steponechain.genEvents.Weight():stepzerochain.genEvents.Weight()",
+        "steptwochain.genEvent.Weight():steponechain.genEvent.Weight():stepzerochain.genEvent.Weight()",
         "",
         "colsize=35 precision=4");
 }
